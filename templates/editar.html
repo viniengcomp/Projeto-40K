@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Editar Convocação</title>
+    <style>
+        :root {
+            --panel: rgba(20, 20, 20, 0.96);
+            --accent: #d52b1e;
+            --accent-dark: #9d1e17;
+            --text: #f5f1e8;
+            --muted: #9d9d9d;
+            --border: #5a0f0d;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: radial-gradient(circle at top, #2b0a0a 0%, #000 45%);
+            color: var(--text);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 32px;
+            width: 100%;
+            max-width: 480px;
+        }
+
+        h2 {
+            margin: 0 0 8px;
+            color: var(--accent);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        .codigo-label {
+            color: var(--muted);
+            font-size: 0.9rem;
+            margin: 0 0 24px;
+        }
+
+        .form-field { margin-bottom: 18px; }
+
+        .form-field label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 700;
+        }
+
+        .form-field input,
+        .form-field select {
+            width: 100%;
+            font-size: 1rem;
+            padding: 12px 14px;
+            border: 1px solid #3d2826;
+            border-radius: 10px;
+            background: #0d0d0d;
+            color: var(--text);
+        }
+
+        .botoes {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        button {
+            border: none;
+            border-radius: 12px;
+            padding: 14px;
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: transform 0.18s ease;
+            width: 100%;
+        }
+
+        button:hover { transform: translateY(-1px); }
+
+        .btn-salvar {
+            color: #fff;
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+        }
+
+        .btn-cancelar {
+            color: var(--text);
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .notificacao {
+            margin-bottom: 20px;
+            padding: 14px 18px;
+            border-radius: 12px;
+        }
+
+        .notificacao.erro {
+            background: rgba(213, 43, 30, 0.14);
+            border: 1px solid rgba(213, 43, 30, 0.45);
+        }
+    </style>
+</head>
+<body>
+    <div class="panel">
+        {% with messages = get_flashed_messages(with_categories=True) %}
+            {% if messages %}
+                {% for category, text in messages %}
+                    <div class="notificacao {{ category }}">{{ text }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <h2>Editar Unidade</h2>
+        <p class="codigo-label">Código: {{ codigo }}</p>
+
+        <form method="POST" action="/atualizar/{{ codigo }}">
+            <div class="form-field">
+                <label for="unidade">Nome da Unidade</label>
+                <input id="unidade" name="unidade" type="text" value="{{ convocado.unidade }}" required>
+            </div>
+
+            <div class="form-field">
+                <label for="faccao">Facção</label>
+                <select id="faccao" name="faccao">
+                    {% for f in ["Imperium", "Chaos", "Orks", "Necrons", "Tyranids", "Eldar", "Tau"] %}
+                        <option {% if f == convocado.faccao %}selected{% endif %}>{{ f }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-field">
+                <label for="poder">Valor de Poder</label>
+                <input id="poder" name="poder" type="number" min="0" max="9999" value="{{ convocado.poder }}" required>
+            </div>
+
+            <div class="botoes">
+                <button type="submit" class="btn-salvar">Salvar</button>
+                <a href="/"><button type="button" class="btn-cancelar">Cancelar</button></a>
+            </div>
+        </form>
+    </div>
+</body>
+</html>
